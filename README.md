@@ -308,6 +308,7 @@ Classes · Labels · Images 세 패널 모두 **오른쪽 위에 현재 항목 �
 - **우클릭** 또는 **Esc**: 현재 폴리곤 취소
 
 > 찍은 꼭짓점 좌표를 소수점 단위 그대로 저장합니다.
+> 레이블을 선택(편집)한 상태에서 폴리곤을 닫아도 편집이 끝나고 Enter로 새 레이블이 확정됩니다.
 
 ---
 
@@ -487,6 +488,9 @@ Labels 패널에서 레이블 클릭 시 편집 모드 진입:
 - 이미지당 하나의 `.json` 파일 생성
 - LabelMe Format
 - 어노테이션이 없는 이미지는 JSON 파일을 생성하지 않음
+- 이미지의 레이블을 모두 지우고 저장하면 그 이미지의 JSON을 삭제합니다 (다시 열어도 레이블이 되살아나지 않음).
+  레이블이 한 번도 없었던 이미지 — 다른 도구의 사각형만 든 JSON처럼 HyLabel이 읽지 못하는 파일 — 는
+  열어 보고 저장해도 그대로 둡니다.
 - shape 의 `description` 에도 `label` 과 같은 **클래스 이름**을 씁니다.
   AnyLabeling 은 레이블 목록에 이 `description` 을 보여주기 때문에, 여기에 고정 문구가
   들어가 있으면 다른 도구에서 열었을 때 클래스가 안 보입니다. 이전 버전에서 저장한
@@ -615,6 +619,8 @@ HyLabel/
 ├── run_hylabel.py          # 실행 진입점
 ├── download_weights.py     # AI 매직완드 모델(EdgeSAM/SAM2/SAM2.1) 다운로드
 ├── requirements.txt        # 패키지 목록
+├── tools/
+│   └── check_save_and_polygon.py  # 저장 시 JSON 삭제 · 편집 중 폴리곤 닫기 동작 확인
 └── labeler/
     ├── main.py             # 앱 초기화
     ├── window.py           # 메인 윈도우
@@ -629,3 +635,18 @@ HyLabel/
     ├── gamma_dialog.py     # 감마 커브 UI
     └── weights/            # AI 매직완드 모델 가중치 (다운로드 후 생성)
 ```
+
+---
+
+## 동작 확인 스크립트
+
+```bash
+python tools/check_save_and_polygon.py
+```
+
+실제 메인 창을 화면 없이(offscreen) 띄우고 마우스·키 입력으로 다음을 확인합니다. 임시 폴더에 만든 이미지만 쓰고,
+앱 설정(마지막 폴더 등)도 임시 파일로 돌려서 실제 설정은 건드리지 않습니다.
+
+- 레이블을 모두 지우고 저장하면 JSON 삭제, 지운 뒤 Ctrl+Z 하고 저장하면 그대로 저장
+- HyLabel이 읽지 못하는 JSON(사각형만 든 파일)은 저장해도 유지
+- 레이블 편집 중 더블클릭으로 닫은 폴리곤이 Enter로 확정
