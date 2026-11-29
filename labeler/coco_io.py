@@ -76,16 +76,22 @@ def save_labelme(
                             "mask": None,
                         })
 
-        if not shapes:
-            # No annotations — don't create an empty JSON file, but the image
-            # still counts as processed or the bar would stall short.
-            if progress is not None:
-                progress(done, total)
-            continue
-
         img_basename = os.path.basename(img.file_path)
         stem = os.path.splitext(img_basename)[0]
         json_path = os.path.join(image_dir, stem + ".json")
+
+        if not shapes:
+            # No annotations — don't create an empty JSON file. If the user
+            # removed every label, delete the existing one too: leaving it
+            # brought the labels back on the next open. An image that never
+            # held a label (opened but untouched, or its JSON failed to load)
+            # keeps whatever file is there. The image still counts as
+            # processed or the bar would stall short.
+            if mgr is not None and mgr.ever_had_annotations and os.path.isfile(json_path):
+                os.remove(json_path)
+            if progress is not None:
+                progress(done, total)
+            continue
 
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump({

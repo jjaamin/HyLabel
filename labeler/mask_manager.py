@@ -50,6 +50,17 @@ class MaskManager:
         self._annotations: List[Annotation] = []
         self._next_id: int = 1
 
+    @property
+    def ever_had_annotations(self) -> bool:
+        """True once any annotation has been added or restored here.
+
+        Saving uses this to tell "the user removed every label" (delete the
+        JSON) from "nothing was ever loaded" — a JSON that failed to load, or
+        held only shapes this tool does not read, must not be deleted just
+        because the image was opened.
+        """
+        return self._next_id > 1
+
     # ── bbox helpers ──────────────────────────────────────────────────────────
 
     @staticmethod

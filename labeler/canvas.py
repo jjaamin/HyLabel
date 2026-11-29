@@ -1294,6 +1294,12 @@ class ImageCanvas(QGraphicsView):
             self._cancel_draw()
             return
         pts = [(p.x(), p.y()) for p in self._draft_pts]
+        # Leave edit mode as the lasso does, so the following Enter commits the
+        # new shape. Only the Enter path used to do this; closing by
+        # double-click or start-point snap while a label was selected left the
+        # polygon pending until Esc.
+        if self._edit_ann_id >= 0:
+            self.clear_edit_annotation()
         self._pending_polygons = [[[p[0], p[1]] for p in pts]]
         self._clear_draft()
         if self._mask_manager and self._overlay_item and self._pending_mask is not None:
